@@ -48,7 +48,8 @@ function status(){
 function save(){
  dirty=team&&[...new Set([...Object.keys(base),...Object.keys(d)])].some(k=>d[k]!==base[k]);
  put(localKey(),{data:d,base,rev,by,stamp});status();
- const el=$('#submit');if(el)el.disabled=busy||!ready||!dirty;
+ document.querySelectorAll('[data-act=submit]').forEach(el=>el.disabled=busy||!ready||!dirty);
+ if($('#undo'))$('#undo').hidden=!dirty;
 }
 let timer;
 function toast(msg){$('#toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',4000)}
@@ -84,7 +85,7 @@ function report(){
  return parts;
 }
 function reportHTML(){return report().map(([a,b])=>'<h3>'+esc(a)+'</h3><p>'+esc(b)+'</p>').join('')}
-function results(){const rows=ids('c').filter(done);return '<div class="stats">'+['完整对测','A 胜','平局','B 胜'].map((x,i)=>'<div><strong>'+(i?rows.filter(k=>d[k+'.win']===gsb[i-1]).length:rows.length)+'</strong>'+x+'</div>').join('')+'</div><p class="hint">填写题号、双方可用性和相对判断后计入统计。</p><div class="fields box">'+area('decision','核心结论与建议','推荐哪个产品？适用范围与风险是什么？')+area('plan','优先改进与复测','记录后续行动和验收条件')+'</div><div class="tools">'+btn('md','导出 Markdown','primary')+btn('print','打印 / 存为 PDF')+'</div><div class="report">'+reportHTML()+'</div>'}
+function results(){const rows=ids('c').filter(done);return '<div class="stats">'+['完整对测','A 胜','平局','B 胜'].map((x,i)=>'<div><strong>'+(i?rows.filter(k=>d[k+'.win']===gsb[i-1]).length:rows.length)+'</strong>'+x+'</div>').join('')+'</div><p class="hint">填写题号、双方可用性和相对判断后计入统计。</p><div class="fields box">'+area('decision','核心结论与建议','推荐哪个产品？适用范围与风险是什么？')+area('plan','优先改进与复测','记录后续行动和验收条件')+'</div><div class="tools">'+btn('print','打印 / 存为 PDF')+'</div><div class="report">'+reportHTML()+'</div>'}
 function render(){
  const t=tips[step];
  $('#projects').innerHTML=icon(team?'team':'folder')+'<span>'+(team?'小组协作':'我的项目')+'</span>';
@@ -97,7 +98,7 @@ function render(){
  $('#work').innerHTML=(team&&!ready?'<div class="notice">正在读取小组评测。'+btn('poll','重新连接')+'</div>':'')+
  '<div class="layout"><section class="card"><div class="heading"><span>'+icon(icons[step])+'</span><h2>'+(step===4&&!team?'评测报告':titles[step])+'</h2><small>步骤 '+(step+1)+' / 5</small></div><div id="form" '+(team&&!ready?'inert':'')+'>'+[goals,products,dimensions,runs,results][step]()+'</div>'+
  '<div class="actions">'+(step?btn('step','上一步','line',step-1):'<span class="hint">'+(team?'提交后全组可见':'可随时返回修改')+'</span>')+'<div class="tools">'+(team?'<button class="line" id="submit" data-act="submit">提交小组</button>':'')+(step<4?btn('step','下一步 · '+steps[step+1],'primary',step+1):btn('md','导出报告','primary'))+'</div></div></section>'+
- '<div class="side">'+(team?'<section class="activity"><h3>'+icon('team')+'小组协作</h3><p class="hint">'+(rev?'版本 '+rev+' · '+esc(by)+' 提交<br>'+new Date(stamp).toLocaleString():'还没有人提交')+'</p><label>我的署名<input id="author" maxlength="30" placeholder="输入姓名或昵称" value="'+esc(author)+'"></label><button class="primary" data-act="submit">提交小组</button><div class="tools">'+btn('history','查看历史版本','tint')+'</div></section>':'')+
+ '<div class="side">'+(team?'<section class="activity"><h3>'+icon('team')+'小组协作</h3><p class="hint">'+(rev?'版本 '+rev+' · '+esc(by)+' 提交<br>'+new Date(stamp).toLocaleString():'共编同一份评测，提交后同步给组员。')+'</p><label>我的署名<input id="author" maxlength="30" placeholder="输入姓名或昵称" value="'+esc(author)+'"></label><button class="primary" data-act="submit">提交小组</button><div class="tools">'+btn('history','查看历史版本','tint')+'</div><button id="undo" class="plain" data-act="undo">放弃草稿，读取小组版本</button></section>':'')+
  '<aside>'+(step===0?'<img alt="" src="target.svg">':'')+'<h3>'+icon('light')+t[0]+'</h3><p>'+t[1]+'</p><div class="example"><b>'+t[2]+'</b><p>'+t[3]+'</p></div></aside></div></div>';
  save();
 }
@@ -108,6 +109,7 @@ function openDoc(id,values){if(!list.includes(id)){list.push(id);put('list',list
 function output(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function exportFile(md){const t=md?report().map(([h,c],i)=>(i?'## ':'# ')+h+'\n\n'+c).join('\n\n'):JSON.stringify(d,null,2);output(new Blob([t],{type:'text/plain;charset=utf-8'}),(d.title||'产品评测').slice(0,60)+(md?'.md':'.json'));dialog.close()}
 function valid(x){return x&&typeof x==='object'&&x.pA==='1'&&x.pB==='1'&&Object.entries(x).every(([k,v])=>/^[a-zA-Z][a-zA-Z0-9.-]{0,110}$/.test(k)&&typeof v==='string')}
+document.addEventListener('change',e=>{if(e.target.dataset.key?.endsWith('.vs'))render()});
 document.addEventListener('input',e=>{
  const k=e.target.dataset.key;
  if(k){d[k]=e.target.value;save();if(step===4&&$('.report'))$('.report').innerHTML=reportHTML()}
@@ -129,11 +131,11 @@ async function poll(manual=false){
  reading=true;const from=rev;
  try{const x=await api({op:'get',rev:from});if(rev!==from||busy)return;
  offline=false;
- if(x.unchanged||x.rev===rev){if(!ready){ready=true;render()}else status();if(manual)toast('已连接小组');return}
+ if(x.unchanged||x.rev===rev){if(!ready){ready=true;render()}else status();if(manual&&rev)toast('已连接小组');return}
  if(x.data&&!valid(x.data))throw Error('无法识别小组数据');
  if(dirty||document.activeElement?.dataset.key||document.activeElement?.id==='author'||dialog.open){
  if(!ready){ready=true;render()}
- $('#saved').textContent='小组有更新';return}
+ $('#saved').textContent=dirty?'有更新，提交时合并':'小组有更新';return}
  applyRemote(x,x.data||blank());toast('已更新至小组版本 '+rev);
  }catch(e){offline=true;status();if(manual||!ready)toast('同步失败，请检查网络及链接后重试')}finally{reading=false}
 }
@@ -178,13 +180,14 @@ async function act(a,id){
  if(a==='close')dialog.close();
  if(a==='submit')await submit();
  if(a==='poll')await poll(true);
+ if(a==='undo'&&!busy&&confirm('放弃本机所有未提交的改动，读取小组最新版本？')){const x=await api({op:'get',rev:-1});applyRemote(x,x.data||blank());toast('已读取小组版本')}
  if(a==='history')await historyView();
  if(a==='version'){
   past=(await api({op:'version',rev:Number(id)})).data;
   if(!past)return toast('版本已过期');
   modal('版本 '+id,'<p class="clip">'+esc([past.title,past.user,past.scene,past.decision].filter(Boolean).join('\n')||'未填写项目摘要')+'</p>'+btn('restore','载入为本机草稿','primary')+'<p class="hint">提交前不会改变组内版本。</p>')
  }
- if(a==='restore'&&confirm('用这个版本替换本机未提交的草稿？')){d={...past};dialog.close();go(0)}
+ if(a==='restore'&&!busy&&confirm('用这个版本替换本机未提交的草稿？')){d={...past};dialog.close();go(0)}
  if(a==='named'){
   author=$('#name').value.trim();if(!author)return;
   put('author',author);$('#author').value=author;dialog.close();await submit()
