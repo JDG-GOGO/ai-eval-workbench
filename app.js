@@ -60,13 +60,13 @@ function field(k,label,ph='',type='text',full=false){
 }
 const wide=(k,l,p,t)=>field(k,l,p,t,true),area=(k,l,p)=>wide(k,l,p,'area');
 function box(head,id,content,remove=true){return '<section class="box"><div class="sectiontop"><h3>'+esc(head)+'</h3>'+(remove?btn('remove','移除','plain danger',id):'')+'</div><div class="fields">'+content+'</div></section>'}
-function goals(){return '<div class="fields">'+wide('title','评测项目名称','例如，AI 会议纪要助手横向评测')+'<div class="full"><span class="legend">评测目的</span><div class="choices">'+purposes.map((p,i)=>btn('purpose',icon(['products','adjust','rocket','report'][i])+p,d.purpose===p?'on':'',p)).join('')+'</div></div>'+field('user','目标用户','谁会使用这款产品？')+field('scene','使用场景','用户在什么时候使用？')+field('need','核心需求','用户想解决什么问题？','area')+field('goal','理想结果','怎样才算把事情办好？','area')+wide('metric','北极星指标','用一个可量化的指标衡量用户获得的价值')+'</div>'}
+function goals(){return '<div class="fields">'+wide('title','评测项目名称','填写本次评测的名称')+'<div class="full"><span class="legend">评测目的</span><div class="choices">'+purposes.map((p,i)=>btn('purpose',icon(['products','adjust','rocket','report'][i])+p,d.purpose===p?'on':'',p)).join('')+'</div></div>'+field('user','目标用户','谁会使用这款产品？')+field('scene','使用场景','用户在什么时候使用？')+field('need','核心需求','用户想解决什么问题？','area')+field('goal','理想结果','怎样才算把事情办好？','area')+wide('metric','北极星指标','用一个可量化的指标衡量用户获得的价值')+'</div>'}
 const prodName=p=>d[p+'.name']||(p==='pA'?'主评产品':'竞品 '+ids('p').indexOf(p));
-function products(){return ids('p').map((p,i)=>box(i?'对比产品 B'+(i>1?i:''):'主评产品 A',p,field(p+'.name','产品名称','填写产品名')+field(p+'.version','版本与测试条件','版本、模式、日期、权限')+(i?field(p+'.kind','竞品类型','',kinds)+field(p+'.why','入选理由','哪些任务可以替代？'):'')+area(p+'.flow','核心功能与操作流程','记录从输入到交付的关键步骤'),i>1)).join('')+btn('add','＋ 添加竞品','tint','p')}
-function dimensions(){return area('scenes','测试场景','每行一个场景，例如多人发言、临时改口、时间待定')+ids('d').map((k,i)=>box('维度 '+(i+1),k,wide(k+'.name','维度或功能','例如，分工准确性')+area(k+'.rule','评分标准','高、中、低分别满足什么条件？哪些错误不可接受？')+ids('p').map(p=>field(k+'.'+p,prodName(p)+' · 支持情况','',['支持','部分支持','不支持','未验证'])).join(''),i>0)).join('')+btn('add','＋ 添加维度','tint','d')}
+function products(){return ids('p').map((p,i)=>box(i?'竞品 '+i:'主评产品 A',p,field(p+'.name','产品名称','填写产品名')+field(p+'.version','版本与测试条件','版本、模式、日期、权限')+(i?field(p+'.kind','竞品类型','',kinds)+field(p+'.why','入选理由','哪些任务可以替代？'):'')+area(p+'.flow','核心功能与操作流程','记录从输入到交付的关键步骤'),i>1)).join('')+btn('add','＋ 添加竞品','tint','p')}
+function dimensions(){return area('scenes','测试场景',isWorld()?'每行一个场景，例如转向、开门、回到原处':'每行一个场景，例如多人发言、临时改口、时间待定')+ids('d').map((k,i)=>box('维度 '+(i+1),k,wide(k+'.name','维度或功能',isWorld()?'例如，场景连续性':'例如，分工准确性')+area(k+'.rule','评分标准','高、中、低分别满足什么条件？哪些错误不可接受？')+ids('p').map(p=>field(k+'.'+p,prodName(p)+' · 支持情况','',['支持','部分支持','不支持','未验证'])).join(''),i>0)).join('')+btn('add','＋ 添加维度','tint','d')}
 function runs(){return ids('c').map((k,i)=>{
  let vs=d[k+'.vs']||'pB',A=prodName('pA'),B=prodName(vs);
- return box('对测记录 '+(i+1),k,field(k+'.task','题号、场景与轮次','M01 · 改口 · 第 1 轮')+field(k+'.vs','对比产品 B','',ids('p').slice(1).map(p=>[p,prodName(p)]))+area(k+'.query','原始输入或任务','粘贴给两款产品的相同指令')+wide(k+'.ideal','理想结果与通过条件','哪些条件必须满足？')+field(k+'.a','A · '+A,'实际输出、耗时或链接','area')+field(k+'.b','B · '+B,'实际输出、耗时或链接','area')+ids('d').map((m,j)=>['a','b'].map(x=>field(k+'.'+m+x,x.toUpperCase()+' · '+(d[m+'.name']||'维度 '+(j+1)),'',grade)).join('')).join('')+field(k+'.pa','A 是否可用','',pass)+field(k+'.pb','B 是否可用','',pass)+field(k+'.win','相对判断（A 对 B）','',gsb)+field(k+'.tag','问题标签','指令遗漏、事实错误等')+area(k+'.note','判定依据','标明具体偏差以及对用户的影响')+(team?attachments(k):''))}).join('')+btn('add','＋ 新增对测','tint','c')}
+ return box('对测记录 '+(i+1),k,field(k+'.task','题号、场景与轮次',isWorld()?'W01 · 转向 · 第 1 轮':'M01 · 改口 · 第 1 轮')+field(k+'.vs','对比产品 B','',ids('p').slice(1).map(p=>[p,prodName(p)]))+area(k+'.query','原始输入或任务','粘贴给两款产品的相同指令')+wide(k+'.ideal','理想结果与通过条件','哪些条件必须满足？')+field(k+'.a','A · '+A,'实际输出、耗时或链接','area')+field(k+'.b','B · '+B,'实际输出、耗时或链接','area')+ids('d').map((m,j)=>['a','b'].map(x=>field(k+'.'+m+x,x.toUpperCase()+' · '+(d[m+'.name']||'维度 '+(j+1)),'',grade)).join('')).join('')+field(k+'.pa','A 是否可用','',pass)+field(k+'.pb','B 是否可用','',pass)+field(k+'.win','相对判断（A 对 B）','',gsb)+field(k+'.tag','问题标签','指令遗漏、事实错误等')+area(k+'.note','判定依据','标明具体偏差以及对用户的影响')+(team?attachments(k):'')+(ids('p').length>2?'<div class="tools full">'+ids('p').filter(p=>p!=='pA'&&p!==vs).map(p=>btn('pair','同题对比 '+esc(prodName(p)),'tint file',k+'.'+p)).join('')+'</div>':''))}).join('')+btn('add','＋ 新增对测','tint','c')}
 function attachments(k){return '<div class="full"><div class="tools">'+btn('upload','＋ 上传证据','line',k)+'<small>图片、PDF 或 TXT，单个不超过 5 MB</small></div>'+Object.keys(d).filter(f=>f.startsWith(k+'.file')&&d[f]).map(f=>'<div class="row">'+btn('download',icon('download')+esc(d[f]),'plain file',f)+btn('unlink','移除','plain danger',f)+'</div>').join('')+'</div>'}
 const done=k=>d[k+'.task']?.trim()&&pass.includes(d[k+'.pa'])&&pass.includes(d[k+'.pb'])&&gsb.includes(d[k+'.win']);
 function report(){
@@ -86,8 +86,51 @@ function report(){
 }
 function reportHTML(){return report().map(([a,b])=>'<h3>'+esc(a)+'</h3><p>'+esc(b)+'</p>').join('')}
 function results(){const rows=ids('c').filter(done);return '<div class="stats">'+['完整对测','A 胜','平局','B 胜'].map((x,i)=>'<div><strong>'+(i?rows.filter(k=>d[k+'.win']===gsb[i-1]).length:rows.length)+'</strong>'+x+'</div>').join('')+'</div><p class="hint">填写题号、双方可用性和相对判断后计入统计。</p><div class="fields box">'+area('decision','核心结论与建议','推荐哪个产品？适用范围与风险是什么？')+area('plan','优先改进与复测','记录后续行动和验收条件')+'</div><div class="tools">'+btn('print','打印 / 存为 PDF')+'</div><div class="report">'+reportHTML()+'</div>'}
+const worldTips=[
+ ['先选一个体验场景','新用户第一次进入世界和熟练用户连续互动，成功标准可能有什么不同？','讨论示例 · 连续探索','先走近门、开门，再回头看。看到怎样的变化，用户才会觉得自己控制了场景？'],
+ ['谁能完成同一任务？','能否在同一场景里连续发出指令？先确认入口、设备、额度和版本。','讨论示例 · 替代范围','只能生成单段视频的产品可以单独讨论，说明缺少哪一步。'],
+ ['把体验写成判据','分别定义指令响应、场景连续性和等待时间。尽量用画面或计时验证。','讨论示例 · 状态保持','门被打开后，镜头转开再转回。门是否还在原处，开关状态有没有无故变化？'],
+ ['让测试可以复现','记录初始场景、逐轮指令、每轮结果和时间。起点有差异时请写明。','讨论示例 · 失败证据','如果角色走错方向，保留指令与响应前后的截图，注明发生在哪一轮。'],
+ ['结论限定到场景','哪些任务稳定成功？哪种失败最影响继续探索？','讨论示例 · 复测','补充不同起点和指令表述，再判断结果能否推广。']
+];
+const isWorld=()=>/\bworld\b/i.test(d['pA.name']||'');
+let expanded=-1;
+const noteKey=k=>/^note[0-4]\.[0-9a-f]{16}$/.test(k);
+function thread(){
+ const notes=Object.entries(d).filter(([k,v])=>noteKey(k)&&k.startsWith('note'+step+'.')&&v);
+ const prompt=isWorld()?['想让谁来体验？他要在这个世界里完成哪一件事？','换用什么产品，也能完成这段互动？','怎么判断用户的连续指令真正生效了？','这一轮出现了什么现象？证据在哪？','现有样本能支持什么结论？还需要复测什么？'][step]:['用户最后想完成哪件事？','还有哪些可替代的方案？','这一项怎么才算达标？','哪条样本最值得复核？','哪些意见有实测依据？'][step];
+ const rows=notes.reverse().map(([k,v])=>{try{const n=JSON.parse(v);return '<article><b>'+esc(n.who)+'</b> <small>'+esc(n.time)+'</small><p>'+esc(n.body)+'</p></article>'}catch{return ''}}).join('');
+ return '<section class="discussion"><div class="row">'+btn('toggleNotes',icon('team')+'本步讨论（'+notes.length+'）'+(expanded===step?'收起':'展开'),'plain')+btn('speak','＋ 写想法','tint')+'</div><p>'+prompt+'</p>'+(expanded===step?'<div class="notes">'+(rows||'<p>暂时没有发言。</p>')+'</div><small>讨论不进入报告。达成共识后，请把结论填入正式表单。</small>':'')+'</section>'
+}
+function syncNotes(data){
+ for(const [k,v] of Object.entries(data||{}))if(noteKey(k))d[k]=base[k]=v;
+ if($('#thread'))$('#thread').innerHTML=thread();save();
+}
+async function postIdea(){
+ const name=$('#who').value.trim(),body=$('#idea').value.trim();
+ if(!name||!body){$('#ideaStatus').textContent='请填写署名和想法。';return}
+ if(busy)return;
+ const k='note'+step+'.'+uid(), value=JSON.stringify({who:name,body,time:new Date().toLocaleString('zh-CN',{hour12:false})});
+ busy=true;status();$('#ideaStatus').textContent='正在发布…';$('#postIdea').disabled=true;
+ try{
+  for(let tries=0;tries<8;tries++){
+   const x=await api({op:'get',rev:-1});
+   const data={...(x.data||blank()),[k]:value};
+   const reply=await api({op:'save',rev:x.rev,data,author:name});
+   if(reply.conflict){await new Promise(resolve=>setTimeout(resolve,150+Math.random()*650));continue}
+   author=name;put('author',name);expanded=step;
+   if(dirty){syncNotes(data);$('#author').value=name}
+   else applyRemote({...reply,data,author:name},data);
+   dialog.close();toast('想法已发布，表单草稿未提交');return
+  }
+  throw Error('有多人同时发言，请重试')
+ }catch(e){if($('#ideaStatus'))$('#ideaStatus').textContent='未发布。'+e.message}
+ finally{busy=false;save();if($('#postIdea'))$('#postIdea').disabled=false}
+}
+document.querySelector("dialog").addEventListener("cancel",e=>{if(busy)e.preventDefault()});
 function render(){
- const t=tips[step];
+ const t=(isWorld()?worldTips:tips)[step];
+ $('.intro p').textContent=team&&d['pA.name']?'主评产品 · '+d['pA.name']+'　｜　小组共同评测':'从明确目标到生成报告，分五步完成一次产品评测。';
  $('#projects').innerHTML=icon(team?'team':'folder')+'<span>'+(team?'小组协作':'我的项目')+'</span>';
  $('#backup').innerHTML=icon('download')+'<span class="wide">导出与备份</span>';$('#backup').ariaLabel='导出与备份';$('#projects').ariaLabel=team?'小组协作':'我的项目';
  $('#demo').innerHTML=team?icon('team')+'分享链接':icon('flask')+'体验示例';
@@ -96,7 +139,7 @@ function render(){
  $('nav').innerHTML=steps.map((x,i)=>(i?'<i></i>':'')+btn('step','<b>'+(i<step?icon('tick'):i+1)+'</b>'+x,step===i?'active':i<step?'done':'',i)).join('');
  $('nav .active').setAttribute('aria-current','step');
  $('#work').innerHTML=(team&&!ready?'<div class="notice">正在读取小组评测。'+btn('poll','重新连接')+'</div>':'')+
- '<div class="layout"><section class="card"><div class="heading"><span>'+icon(icons[step])+'</span><h2>'+(step===4&&!team?'评测报告':titles[step])+'</h2><small>步骤 '+(step+1)+' / 5</small></div><div id="form" '+(team&&!ready?'inert':'')+'>'+[goals,products,dimensions,runs,results][step]()+'</div>'+
+ '<div class="layout"><section class="card"><div class="heading"><span>'+icon(icons[step])+'</span><h2>'+(step===4&&!team?'评测报告':titles[step])+'</h2><small>步骤 '+(step+1)+' / 5</small></div><div id="form" '+(team&&!ready?'inert':'')+'>'+(team?'<div id="thread">'+thread()+'</div>':'')+[goals,products,dimensions,runs,results][step]()+'</div>'+
  '<div class="actions">'+(step?btn('step','上一步','line',step-1):'<span class="hint">'+(team?'提交后全组可见':'可随时返回修改')+'</span>')+'<div class="tools">'+(team?'<button class="line" id="submit" data-act="submit">提交小组</button>':'')+(step<4?btn('step','下一步 · '+steps[step+1],'primary',step+1):btn('md','导出报告','primary'))+'</div></div></section>'+
  '<div class="side">'+(team?'<section class="activity"><h3>'+icon('team')+'小组协作</h3><p class="hint">'+(rev?'版本 '+rev+' · '+esc(by)+' 提交<br>'+new Date(stamp).toLocaleString():'共编同一份评测，提交后同步给组员。')+'</p><label>我的署名<input id="author" maxlength="30" placeholder="输入姓名或昵称" value="'+esc(author)+'"></label><button class="primary" data-act="submit">提交小组</button><div class="tools">'+btn('history','查看历史版本','tint')+'</div><button id="undo" class="plain" data-act="undo">放弃草稿，读取小组版本</button></section>':'')+
  '<aside>'+(step===0?'<img alt="" src="target.svg">':'')+'<h3>'+icon('light')+t[0]+'</h3><p>'+t[1]+'</p><div class="example"><b>'+t[2]+'</b><p>'+t[3]+'</p></div></aside></div></div>';
@@ -135,6 +178,7 @@ async function poll(manual=false){
  if(x.data&&!valid(x.data))throw Error('无法识别小组数据');
  if(dirty||document.activeElement?.dataset.key||document.activeElement?.id==='author'||dialog.open){
  if(!ready){ready=true;render()}
+ syncNotes(x.data);
  $('#saved').textContent=dirty?'有更新，提交时合并':'小组有更新';return}
  applyRemote(x,x.data||blank());toast('已更新至小组版本 '+rev);
  }catch(e){offline=true;status();if(manual||!ready)toast('同步失败，请检查网络及链接后重试')}finally{reading=false}
@@ -177,7 +221,10 @@ async function historyView(){
 }
 let past;
 async function act(a,id){
- if(a==='close')dialog.close();
+ if(a==='close'&&!busy)dialog.close();
+ if(a==='toggleNotes'){expanded=expanded===step?-1:step;$('#thread').innerHTML=thread()}
+ if(a==='speak'&&!busy)modal('讨论 · '+steps[step],'<label>我的署名<input maxlength="30" id="who" value="'+esc(author)+'"></label><label>我的想法<textarea rows="5" maxlength="1500" id="idea" placeholder="写下你的看法、理由或想验证的问题"></textarea></label><p id="ideaStatus" class="hint">仅发布这条想法，未提交的表单仍保存在本机。</p><button class="primary" id="postIdea" data-act="postIdea">发布想法</button>');
+ if(a==='postIdea')await postIdea();
  if(a==='submit')await submit();
  if(a==='poll')await poll(true);
  if(a==='undo'&&!busy&&confirm('放弃本机所有未提交的改动，读取小组最新版本？')){const x=await api({op:'get',rev:-1});applyRemote(x,x.data||blank());toast('已读取小组版本')}
@@ -187,7 +234,7 @@ async function act(a,id){
   if(!past)return toast('版本已过期');
   modal('版本 '+id,'<p class="clip">'+esc([past.title,past.user,past.scene,past.decision].filter(Boolean).join('\n')||'未填写项目摘要')+'</p>'+btn('restore','载入为本机草稿','primary')+'<p class="hint">提交前不会改变组内版本。</p>')
  }
- if(a==='restore'&&!busy&&confirm('用这个版本替换本机未提交的草稿？')){d={...past};dialog.close();go(0)}
+ if(a==='restore'&&!busy&&confirm('用这个版本替换本机未提交的草稿？')){d={...past,...Object.fromEntries(Object.entries(d).filter(([k])=>noteKey(k)))};dialog.close();go(0)}
  if(a==='named'){
   author=$('#name').value.trim();if(!author)return;
   put('author',author);$('#author').value=author;dialog.close();await submit()
@@ -204,6 +251,12 @@ async function act(a,id){
  if(a==='demo'&&!team)openDoc(uid(),{...sample});
  if(a==='step')go(Number(id));
  if(a==='purpose'){d.purpose=id;render()}
+ if(a==='pair'){
+  const [from,vs]=id.split('.'),k='c'+uid();
+  d[k]='1';d[k+'.vs']=vs;
+  for(const f of ['task','query','ideal'])d[k+'.'+f]=d[from+'.'+f]||'';
+  render();const el=document.querySelector('[data-key="'+k+'.task"]');el.closest('section').scrollIntoView({block:'start'});el.focus({preventScroll:true});toast('已复制题目和标准，请分别填写实测结果')
+ }
  if(a==='add'){const k=id+uid();d[k]='1';if(id==='p')d[k+'.kind']=kinds[0];if(id==='c')d[k+'.vs']='pB';render();const last=[...document.querySelectorAll('.card .box')].pop();last.scrollIntoView({block:'start'});last.querySelector('input')?.focus({preventScroll:true})}
  if(a==='remove'){
   if(id[0]==='p'&&ids('c').some(c=>d[c+'.vs']===id))return toast('该产品仍有对测记录，请先修改关联产品');
