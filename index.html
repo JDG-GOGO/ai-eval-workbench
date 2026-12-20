@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f9fc">
+<title>评测手记 · AI 产品评测工作台</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="logo" href="./"><img alt="" src="mark.svg" width="34" height="34">评测手记</a>
+<button id="projects" class="plain"></button>
+<span class="space"></span><span id="saved" role="status"></span>
+<button id="backup" class="line"></button>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><h1>AI 产品评测工作台</h1><p>从明确目标到生成报告，分五步完成一次产品评测。</p></div><button id="demo" class="plain"></button></div>
+<nav aria-label="评测步骤"></nav>
+<div id="work"></div>
+<footer><span id="privacy"></span><button id="fresh" class="plain">＋ 新建评测</button></footer>
+</main>
+<dialog><div id="modal"></div></dialog>
+<input hidden type="file" accept=".json,application/json" id="file">
+<div id="toast" role="status"></div>
+<noscript>请启用 JavaScript 后填写评测。</noscript>
+<script src="app.js"></script>
+</body></html>
